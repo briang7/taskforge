@@ -5,6 +5,7 @@ import { isAuthenticated, loadUser } from "./signals/auth";
 import { LoginForm } from "./components/auth/LoginForm";
 import { RegisterForm } from "./components/auth/RegisterForm";
 import { AppShell } from "./components/layout/AppShell";
+import { Dashboard } from "./components/Dashboard";
 
 const showRegister = signal(false);
 
@@ -37,19 +38,10 @@ function AuthGuard({ children }: { children: any }) {
   return <AppShell>{children}</AppShell>;
 }
 
-function DashboardPage() {
-  return (
-    <div class="p-8 text-white">
-      <h1 class="text-2xl font-bold">Dashboard</h1>
-      <p class="text-surface-200/60 mt-2">Welcome to TaskForge. Select a project to get started.</p>
-    </div>
-  );
-}
-
 function AppDashboard() {
   return (
     <AuthGuard>
-      <DashboardPage />
+      <Dashboard />
     </AuthGuard>
   );
 }
