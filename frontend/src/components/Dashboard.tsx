@@ -27,20 +27,31 @@ const loading = signal(true);
 
 async function loadDashboard() {
   loading.value = true;
+  const userId = currentUser.value?.id;
+
+  // Load independently so one failure doesn't break all
   try {
-    const userId = currentUser.value?.id;
-    const [projResp, taskResp] = await Promise.all([
-      api<{ results: ProjectSummary[] }>("/projects/"),
-      userId
-        ? api<{ results: TaskSummary[] }>(`/tasks/?assignee=${userId}`)
-        : Promise.resolve({ results: [] as TaskSummary[] }),
-      loadUnreadCount(),
-    ]);
-    recentProjects.value = projResp.results || [];
-    myTasks.value = (taskResp.results || []).slice(0, 10);
-  } catch {
-    // graceful fallback
+    const resp = await api<{ results: ProjectSummary[] }>("/projects/");
+    recentProjects.value = resp.results || [];
+  } catch (e) {
+    console.error("Failed to load projects:", e);
   }
+
+  try {
+    if (userId) {
+      const resp = await api<{ results: TaskSummary[] }>(`/tasks/?assignee=${userId}`);
+      myTasks.value = (resp.results || []).slice(0, 10);
+    }
+  } catch (e) {
+    console.error("Failed to load tasks:", e);
+  }
+
+  try {
+    await loadUnreadCount();
+  } catch (e) {
+    console.error("Failed to load unread count:", e);
+  }
+
   loading.value = false;
 }
 
