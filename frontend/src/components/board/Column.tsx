@@ -1,5 +1,5 @@
 import { signal } from "@preact/signals";
-import { ColumnData, TaskItem, createTask, moveTask } from "../../signals/board";
+import { ColumnData, TaskItem, createTask, moveTask, loadBoard, activeBoardId } from "../../signals/board";
 import { calcPosition } from "../../utils/dnd";
 import { Card } from "./Card";
 
@@ -29,7 +29,7 @@ export function Column({
     if (!draggedTask) return;
     const position = calcPosition(column.tasks, column.tasks.length);
     await moveTask(draggedTask.taskId, column.id, position);
-    window.location.reload();
+    if (activeBoardId.value) await loadBoard(activeBoardId.value);
   }
 
   async function handleAddCard() {

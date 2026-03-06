@@ -53,6 +53,27 @@ export function LoginForm() {
       >
         {loading.value ? "Signing in..." : "Sign In"}
       </button>
+
+      <div class="mt-6 p-4 bg-surface-800/50 border border-surface-700 rounded-lg">
+        <p class="text-xs text-surface-400 font-medium uppercase tracking-wide mb-3">Demo Accounts</p>
+        <div class="space-y-2">
+          {[
+            { name: "Alice Chen", mail: "alice@taskforge.dev" },
+            { name: "Bob Martinez", mail: "bob@taskforge.dev" },
+          ].map((u) => (
+            <button
+              key={u.mail}
+              type="button"
+              onClick={() => { email.value = u.mail; password.value = "password123"; }}
+              class="w-full flex items-center justify-between px-3 py-2 rounded-md bg-surface-700/50 hover:bg-surface-700 transition-colors text-left"
+            >
+              <span class="text-sm text-white">{u.name}</span>
+              <span class="text-xs text-surface-400">{u.mail}</span>
+            </button>
+          ))}
+          <p class="text-xs text-surface-500 mt-1">Password: password123</p>
+        </div>
+      </div>
     </form>
   );
 }
