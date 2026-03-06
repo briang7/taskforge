@@ -28,15 +28,18 @@ const loading = signal(true);
 async function loadDashboard() {
   loading.value = true;
   try {
+    const userId = currentUser.value?.id;
     const [projResp, taskResp] = await Promise.all([
       api<{ results: ProjectSummary[] }>("/projects/"),
-      api<{ results: TaskSummary[] }>("/tasks/?assignee=me&ordering=-updated_at"),
+      userId
+        ? api<{ results: TaskSummary[] }>(`/tasks/?assignee=${userId}`)
+        : Promise.resolve({ results: [] as TaskSummary[] }),
       loadUnreadCount(),
     ]);
     recentProjects.value = projResp.results || [];
     myTasks.value = (taskResp.results || []).slice(0, 10);
   } catch {
-    // API may not support these filters yet — graceful fallback
+    // graceful fallback
   }
   loading.value = false;
 }
