@@ -6,6 +6,9 @@ import { LoginForm } from "./components/auth/LoginForm";
 import { RegisterForm } from "./components/auth/RegisterForm";
 import { AppShell } from "./components/layout/AppShell";
 import { Dashboard } from "./components/Dashboard";
+import { TeamOverview } from "./components/TeamOverview";
+import { ProjectOverview } from "./components/ProjectOverview";
+import { Settings } from "./components/Settings";
 
 const showRegister = signal(false);
 
@@ -46,12 +49,26 @@ function AppDashboard() {
   );
 }
 
-function ProjectPage() {
+function ProjectPage({ id }: { id: string }) {
   return (
     <AuthGuard>
-      <div class="p-8 text-white">
-        <h1 class="text-2xl font-bold">Project</h1>
-      </div>
+      <ProjectOverview projectId={id} />
+    </AuthGuard>
+  );
+}
+
+function TeamPage() {
+  return (
+    <AuthGuard>
+      <TeamOverview />
+    </AuthGuard>
+  );
+}
+
+function SettingsPage() {
+  return (
+    <AuthGuard>
+      <Settings />
     </AuthGuard>
   );
 }
@@ -62,6 +79,8 @@ export function App() {
       <Router>
         <Route path="/" component={AuthPage} />
         <Route path="/app" component={AppDashboard} />
+        <Route path="/app/team" component={TeamPage} />
+        <Route path="/app/settings" component={SettingsPage} />
         <Route path="/app/project/:id" component={ProjectPage} />
       </Router>
     </LocationProvider>
