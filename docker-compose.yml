@@ -75,6 +75,11 @@ services:
     volumes:
       - ./frontend:/app
       - /app/node_modules
+    environment:
+      - API_URL=http://api:8000
+      - WS_URL=ws://channels:8001
+    depends_on:
+      - api
 
 volumes:
   pgdata:

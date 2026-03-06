@@ -27,8 +27,8 @@ export default defineConfig({
   ],
   server: {
     proxy: {
-      "/api": "http://localhost:8000",
-      "/ws": { target: "ws://localhost:8001", ws: true },
+      "/api": process.env.API_URL || "http://localhost:8000",
+      "/ws": { target: process.env.WS_URL || "ws://localhost:8001", ws: true },
     },
   },
 });
