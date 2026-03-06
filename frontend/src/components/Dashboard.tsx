@@ -51,7 +51,8 @@ async function loadDashboard() {
     for (const proj of recentProjects.value) {
       for (const board of proj.boards || []) {
         try {
-          const cols = await api<{ id: number }[]>(`/boards/${board.id}/columns/`);
+          const colsResp = await api<any>(`/boards/${board.id}/columns/`);
+          const cols: { id: number }[] = Array.isArray(colsResp) ? colsResp : colsResp.results || [];
           for (const col of cols) {
             mapping[col.id] = { projectId: proj.id, boardId: board.id };
           }

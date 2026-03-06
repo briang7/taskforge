@@ -29,7 +29,8 @@ export const activeBoardId = signal<number | null>(null);
 
 export async function loadBoard(boardId: number) {
   activeBoardId.value = boardId;
-  const cols = await api<ColumnData[]>(`/boards/${boardId}/columns/`);
+  const colsResp = await api<{ results: ColumnData[] } | ColumnData[]>(`/boards/${boardId}/columns/`);
+  const cols: ColumnData[] = Array.isArray(colsResp) ? colsResp : colsResp.results || [];
   const tasksResp = await api<{ results: TaskItem[] }>(`/tasks/?board=${boardId}&page_size=500`);
   const tasks = tasksResp.results || [];
 
