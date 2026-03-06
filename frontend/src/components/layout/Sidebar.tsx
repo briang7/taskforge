@@ -34,7 +34,7 @@ export function Sidebar() {
         )}
         <button
           onClick={() => (sidebarCollapsed.value = !sidebarCollapsed.value)}
-          class="text-surface-200/60 hover:text-white p-1"
+          class="text-surface-200 hover:text-white p-1"
         >
           {sidebarCollapsed.value ? "\u25B6" : "\u25C0"}
         </button>
@@ -96,7 +96,7 @@ function NavItem({
       class={`w-full flex items-center gap-3 px-4 py-2 text-sm transition-colors ${
         active
           ? "bg-primary-600/20 text-primary-500 border-r-2 border-primary-500"
-          : "text-surface-200/70 hover:text-white hover:bg-surface-700/50"
+          : "text-surface-200 hover:text-white hover:bg-surface-700"
       }`}
     >
       <span class="text-base flex-shrink-0">{icon}</span>

@@ -70,7 +70,7 @@ export function AppShell({ children }: { children: any }) {
                 )}
                 <button
                   onClick={handleLogout}
-                  class="text-xs text-surface-200/40 hover:text-white ml-2"
+                  class="text-xs text-surface-200 hover:text-white ml-2"
                 >
                   Logout
                 </button>
