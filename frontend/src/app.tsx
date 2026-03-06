@@ -4,6 +4,7 @@ import { signal } from "@preact/signals";
 import { isAuthenticated, loadUser } from "./signals/auth";
 import { LoginForm } from "./components/auth/LoginForm";
 import { RegisterForm } from "./components/auth/RegisterForm";
+import { AppShell } from "./components/layout/AppShell";
 
 const showRegister = signal(false);
 
@@ -33,15 +34,31 @@ function AuthGuard({ children }: { children: any }) {
   }, []);
 
   if (!isAuthenticated.value) return null;
-  return children;
+  return <AppShell>{children}</AppShell>;
+}
+
+function DashboardPage() {
+  return (
+    <div class="p-8 text-white">
+      <h1 class="text-2xl font-bold">Dashboard</h1>
+      <p class="text-surface-200/60 mt-2">Welcome to TaskForge. Select a project to get started.</p>
+    </div>
+  );
 }
 
 function AppDashboard() {
   return (
     <AuthGuard>
-      <div class="min-h-screen bg-surface-900 text-white p-8">
-        <h1 class="text-2xl font-bold">Dashboard</h1>
-        <p class="text-surface-200/60 mt-2">Welcome to TaskForge. Select a project to get started.</p>
+      <DashboardPage />
+    </AuthGuard>
+  );
+}
+
+function ProjectPage() {
+  return (
+    <AuthGuard>
+      <div class="p-8 text-white">
+        <h1 class="text-2xl font-bold">Project</h1>
       </div>
     </AuthGuard>
   );
@@ -53,6 +70,7 @@ export function App() {
       <Router>
         <Route path="/" component={AuthPage} />
         <Route path="/app" component={AppDashboard} />
+        <Route path="/app/project/:id" component={ProjectPage} />
       </Router>
     </LocationProvider>
   );
