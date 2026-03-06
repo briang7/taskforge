@@ -1,3 +1,5 @@
+from asgiref.sync import async_to_sync
+from channels.layers import get_channel_layer
 from rest_framework import viewsets, status
 from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated
@@ -9,6 +11,17 @@ from .serializers import (
     SubtaskSerializer, CommentSerializer, AttachmentSerializer,
 )
 from .filters import TaskFilter
+
+
+def broadcast_to_board(board_id, event_type, data):
+    try:
+        channel_layer = get_channel_layer()
+        async_to_sync(channel_layer.group_send)(
+            f"board_{board_id}",
+            {"type": event_type, **data},
+        )
+    except Exception:
+        pass
 
 
 class TaskViewSet(viewsets.ModelViewSet):
@@ -26,18 +39,39 @@ class TaskViewSet(viewsets.ModelViewSet):
     def perform_create(self, serializer):
         column = Column.objects.get(pk=self.request.data.get("column"))
         position = column.tasks.count()
-        serializer.save(reporter=self.request.user, position=position)
+        instance = serializer.save(reporter=self.request.user, position=position)
+        broadcast_to_board(column.board_id, "card_created", {
+            "task": TaskSerializer(instance).data,
+        })
+
+    def perform_update(self, serializer):
+        instance = serializer.save()
+        broadcast_to_board(instance.column.board_id, "card_updated", {
+            "task": TaskSerializer(instance).data,
+        })
+
+    def perform_destroy(self, instance):
+        board_id = instance.column.board_id
+        task_id = instance.id
+        instance.delete()
+        broadcast_to_board(board_id, "card_deleted", {"task_id": task_id})
 
     @action(detail=True, methods=["post"])
     def move(self, request, pk=None):
         task = self.get_object()
         ser = TaskMoveSerializer(data=request.data)
         ser.is_valid(raise_exception=True)
+        old_board_id = task.column.board_id
         task.column_id = ser.validated_data["column_id"]
         task.position = ser.validated_data["position"]
         task.version += 1
         task.save()
-        return Response(TaskSerializer(task).data)
+        data = TaskSerializer(task).data
+        broadcast_to_board(old_board_id, "card_moved", {"task": data})
+        new_board_id = task.column.board_id
+        if new_board_id != old_board_id:
+            broadcast_to_board(new_board_id, "card_moved", {"task": data})
+        return Response(data)
 
 
 class LabelViewSet(viewsets.ModelViewSet):
