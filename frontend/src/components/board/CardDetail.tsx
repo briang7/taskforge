@@ -46,12 +46,12 @@ export function CardDetail({
     dueDate.value = task.due_date || "";
     storyPoints.value = task.story_points?.toString() || "";
 
-    api<Subtask[]>(`/tasks/${task.id}/subtasks/`).then((data) => {
-      subtasks.value = data;
+    api<any>(`/tasks/${task.id}/subtasks/`).then((data) => {
+      subtasks.value = Array.isArray(data) ? data : data.results || [];
     }).catch(() => {});
 
-    api<{ results: Comment[] }>(`/tasks/${task.id}/comments/`).then((data) => {
-      comments.value = data.results || data as any;
+    api<any>(`/tasks/${task.id}/comments/`).then((data) => {
+      comments.value = Array.isArray(data) ? data : data.results || [];
     }).catch(() => {});
   }, [task]);
 

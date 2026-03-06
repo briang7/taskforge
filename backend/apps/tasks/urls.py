@@ -15,7 +15,7 @@ urlpatterns = [
     ),
     path(
         "tasks/<int:task_pk>/subtasks/<int:pk>/",
-        views.SubtaskViewSet.as_view({"get": "retrieve", "put": "update", "delete": "destroy"}),
+        views.SubtaskViewSet.as_view({"get": "retrieve", "put": "update", "patch": "partial_update", "delete": "destroy"}),
         name="task-subtask-detail",
     ),
     path(
@@ -25,7 +25,7 @@ urlpatterns = [
     ),
     path(
         "tasks/<int:task_pk>/comments/<int:pk>/",
-        views.CommentViewSet.as_view({"get": "retrieve", "put": "update", "delete": "destroy"}),
+        views.CommentViewSet.as_view({"get": "retrieve", "put": "update", "patch": "partial_update", "delete": "destroy"}),
         name="task-comment-detail",
     ),
     path(
